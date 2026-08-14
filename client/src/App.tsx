@@ -57,6 +57,21 @@ export default function App() {
 
   const remaining = todos.filter((t) => !t.completed).length;
 
+  const reorderTodos = async (items: Todo[]) => {
+  try {
+    const reordered = await api.reorderTodos(
+      items.map((todo, index) => ({
+        id: todo.id,
+        order: index,
+      }))
+    );
+
+    setTodos(reordered);
+  } catch (err) {
+    setError((err as Error).message);
+  }
+};
+
   return (
     <div className="min-h-screen py-10 px-4">
       <div className="mx-auto max-w-lg">
@@ -81,6 +96,7 @@ export default function App() {
             onToggle={toggleCompleted}
             onDelete={deleteTodo}
             onPriorityChange={setPriority}
+             onReorder={reorderTodos}
           />
         )}
       </div>

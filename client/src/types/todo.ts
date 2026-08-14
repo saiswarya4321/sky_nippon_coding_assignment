@@ -6,6 +6,11 @@ export interface Todo {
   completed: boolean;
   priority: Priority;
   order: number;
-  createdAt: string;
-  updatedAt: string;
+}
+
+export interface Subtask {
+  id: string;
+  text: string;
+  completed: boolean;
+  todoId: string;
 }

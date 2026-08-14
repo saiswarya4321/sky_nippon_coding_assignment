@@ -31,7 +31,8 @@ todosRouter.post(
     const nextOrder = last ? last.order + 1 : 0;
 
     // Short, human-readable id based on the current time.
-    const id = String(Math.floor(Date.now() / 1000));
+    // const id = String(Math.floor(Date.now() / 1000));
+    const id = String(Date.now());
 
     const todo = await prisma.todo.create({
       data: {
@@ -86,7 +87,7 @@ todosRouter.patch(
 
     // Kick off the write and return the record we already have — saves the
     // caller from waiting on a second round trip to the database.
-    prisma.todo.update({
+   const updated= await prisma.todo.update({
       where: { id },
       data: {
         ...(title !== undefined ? { title } : {}),
@@ -95,28 +96,29 @@ todosRouter.patch(
       },
     });
 
-    res.json(existing);
+    res.json(updated);
   })
 );
 
-// DELETE /api/todos/:id — delete by stable id.
+
+
 todosRouter.delete(
   "/:id",
   asyncHandler(async (req: Request, res: Response) => {
     const { id } = req.params;
 
-    const ordered = await prisma.todo.findMany({ orderBy: { order: "asc" } });
-    const index = ordered.findIndex((t) => t.id === id);
-    if (index === -1) {
+    const existing = await prisma.todo.findUnique({
+      where: { id },
+    });
+
+    if (!existing) {
       return res.status(404).json({ error: "todo not found" });
     }
 
-    const target = ordered[index + 1];
-    if (!target) {
-      return res.status(404).json({ error: "todo not found" });
-    }
+    await prisma.todo.delete({
+      where: { id },
+    });
 
-    await prisma.todo.delete({ where: { id: target.id } });
     res.status(204).send();
   })
 );
